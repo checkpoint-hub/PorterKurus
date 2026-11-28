@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porter Kurus — Open Trip & Mountain Guide</title>
+<meta name="description" content="Porter Kurus — porter, mountain guide berlisensi, open trip & private trip pendakian. Naik pelan-pelan, pulang bawa cerita.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:#04060f; --sky-bot:#141b3a;
+  --ink:#f4efe6; --ink-dim:rgba(244,239,230,.68);
+  --ember:#ff8a3d; --ember-soft:#ffb37a;
+  --wood:#6b4426; --wood-dark:#3f2614;
+  --card:rgba(8,10,24,.62); --card-line:rgba(255,255,255,.12);
+  --rail-w:132px;
+  --display:"Big Shoulders Display", Impact, sans-serif;
+  --body:"Instrument Sans", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#04060f;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+img,svg{display:block}
+
+/* ---------- SCENE (fixed) ---------- */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bot) 100%)}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+#sun{position:absolute;left:80%;width:34vmin;height:34vmin;border-radius:50%;
+  background:radial-gradient(circle,#fff6d8 0%,#ffd27a 38%,rgba(255,160,80,.35) 60%,rgba(255,140,60,0) 72%);
+  transform:translate(-50%,0);top:110%;filter:blur(.5px)}
+.ridge{position:absolute;left:-5%;width:110%;bottom:0;will-change:transform}
+.ridge svg{width:100%;height:100%}
+#r1{height:62vh} #r2{height:52vh} #r3{height:58vh} #r4{height:40vh} #r5{height:28vh}
+#clouds{position:absolute;left:-10%;width:120%;height:70vh;top:0;pointer-events:none;will-change:transform}
+#clouds i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,.55) 55%,rgba(255,255,255,0));
+  filter:blur(6px)}
+#fog{position:absolute;inset:0;background:rgba(235,232,240,.0);pointer-events:none}
+#summitRock{position:absolute;left:0;right:0;bottom:0;height:40vh;transform:translateY(100%);will-change:transform}
+#summitRock svg{width:100%;height:100%}
+.flag{transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-5deg) scaleX(.92)}}
+
+/* headlamp */
+#lamp{position:fixed;z-index:1;width:520px;height:520px;left:0;top:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,228,170,.22) 0%,rgba(255,210,140,.08) 35%,rgba(255,200,120,0) 65%);
+  transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0;transition:opacity .4s}
+
+/* ---------- HUD / ALTIMETER ---------- */
+#hud{position:fixed;z-index:5;left:0;top:0;bottom:0;width:var(--rail-w);padding:22px 0 22px 20px;
+  display:flex;flex-direction:column;pointer-events:none;font-family:var(--mono)}
+.hud-read{pointer-events:auto}
+.alt{font-family:var(--display);font-weight:900;font-size:44px;line-height:.9;letter-spacing:.5px;
+  text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.alt small{display:block;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:2px;color:var(--ember-soft);margin-top:4px}
+.mini{display:flex;gap:10px;font-size:11px;color:var(--ink-dim);margin-top:10px}
+.mini b{color:var(--ink);font-weight:600}
+#rail{position:relative;flex:1;margin:26px 0 10px 8px;width:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px)}
+#railFill{position:absolute;left:0;bottom:0;width:2px;background:var(--ember);height:0;box-shadow:0 0 10px var(--ember)}
+.mark{position:absolute;left:-5px;width:12px;height:12px;border-radius:50%;background:#0b0f22;border:2px solid rgba(255,255,255,.5);
+  transform:translateY(50%);pointer-events:auto;cursor:pointer;transition:border-color .3s,background .3s}
+.mark span{position:absolute;left:20px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10px;letter-spacing:1.2px;color:var(--ink-dim);text-transform:uppercase}
+.mark.passed{border-color:var(--ember);background:var(--ember)}
+.mark.passed span{color:var(--ink)}
+#hiker{position:absolute;left:-13px;width:28px;height:28px;transform:translateY(50%);transition:none;filter:drop-shadow(0 0 6px rgba(255,138,61,.8))}
+
+/* ---------- NAV ---------- */
+#nav{position:fixed;z-index:6;top:18px;right:22px;display:flex;gap:8px;align-items:center}
+.brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;
+  padding:8px 14px;border-radius:999px;background:rgba(0,0,0,.35);backdrop-filter:blur(8px);border:1px solid var(--card-line)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-weight:600;font-size:15px;text-decoration:none;
+  padding:11px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-ember{background:var(--ember);color:#1a0d03}
+.btn-ember:hover{background:#ff9d58}
+.btn-ghost{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.25);color:var(--ink);backdrop-filter:blur(8px)}
+.btn svg{width:18px;height:18px}
+
+/* ---------- CONTENT ---------- */
+main{position:relative;z-index:2;padding-left:var(--rail-w)}
+section{min-height:120vh;padding:18vh 5vw 14vh 4vw;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1360px;width:100%;margin:0 auto}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:5vw;align-items:center}
+.profile-card h4{font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.5px;line-height:1}
+.profile-card svg{width:100%;height:auto;margin:14px 0 6px}
+.profile-card .row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--ink-dim);gap:10px;flex-wrap:wrap}
+.profile-card .row b{color:var(--ink)}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+
+.sign{display:inline-flex;align-items:stretch;margin-bottom:26px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45));transform:rotate(-1.5deg)}
+.sign .board{background:linear-gradient(180deg,#8a5a33,#6b4426 55%,#5a381e);
+  border:2px solid var(--wood-dark);border-radius:4px;padding:8px 18px 7px;
+  font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:2px;color:#fbe8cf;font-size:20px;line-height:1.1;
+  background-image:repeating-linear-gradient(180deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#8a5a33,#6b4426 55%,#5a381e)}
+.sign .board small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:1.5px;color:#ffd7a3;font-weight:600}
+.sign .arrow{width:0;border-top:26px solid transparent;border-bottom:26px solid transparent;border-left:22px solid #6b4426;align-self:center;margin-left:-2px}
+
+h1,h2{font-family:var(--display);font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:.5px;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+h1{font-size:clamp(64px,12vw,176px)}
+h2{font-size:clamp(44px,7vw,96px);margin-bottom:18px}
+h1 em,h2 em{font-style:normal;color:var(--ember)}
+.lead{font-size:clamp(18px,1.6vw,22px);max-width:760px;color:var(--ink);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--ember-soft);margin-bottom:18px}
+
+/* hero */
+#basecamp{min-height:100vh}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.scrollcue{margin-top:9vh;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
+.scrollcue .boot{width:28px;height:44px;border:2px solid rgba(255,255,255,.5);border-radius:14px;position:relative}
+.scrollcue .boot::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;border-radius:2px;background:var(--ember);transform:translateX(-50%);animation:cue 1.8s infinite}
+@keyframes cue{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,16px)}}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--card-line);border-radius:18px;padding:24px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.stat b{display:block;font-family:var(--display);font-weight:900;font-size:52px;line-height:1;color:var(--ember)}
+.stat span{color:var(--ink-dim);font-size:15px}
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.quote{font-family:var(--display);font-weight:500;font-size:clamp(26px,3vw,38px);line-height:1.15;text-transform:none}
+.quote::before{content:"“";color:var(--ember);font-size:1.6em;line-height:0;vertical-align:-.35em;margin-right:4px}
+.quote cite{display:block;font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:2px;color:var(--ink-dim);margin-top:14px;text-transform:uppercase}
+
+.svc{position:relative;overflow:hidden;transition:transform .35s,border-color .35s}
+.svc:hover{transform:translateY(-6px);border-color:rgba(255,138,61,.6)}
+.svc .ic{width:44px;height:44px;border-radius:12px;background:rgba(255,138,61,.16);display:grid;place-items:center;margin-bottom:16px}
+.svc .ic svg{width:24px;height:24px;stroke:var(--ember);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-family:var(--display);font-weight:800;font-size:28px;text-transform:uppercase;letter-spacing:.5px;line-height:1;margin-bottom:8px}
+.svc p{color:var(--ink-dim);font-size:15px}
+.svc .num{position:absolute;right:16px;top:10px;font-family:var(--display);font-weight:900;font-size:64px;color:rgba(255,255,255,.05)}
+
+/* trip tickets */
+.ticket{display:grid;grid-template-columns:1fr auto;background:var(--card);border:1px solid var(--card-line);border-radius:18px;overflow:hidden;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .35s}
+.ticket:hover{transform:rotate(-.6deg) scale(1.01)}
+.ticket .main{padding:22px 24px}
+.ticket .tag{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--ember-soft);text-transform:uppercase}
+.ticket h3{font-family:var(--display);font-weight:900;font-size:36px;line-height:.95;text-transform:uppercase;margin:6px 0 10px}
+.ticket .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink-dim)}
+.ticket .meta b{color:var(--ink);font-weight:600}
+.ticket .stub{width:130px;border-left:2px dashed rgba(255,255,255,.2);padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;position:relative}
+.ticket .stub::before,.ticket .stub::after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--sky-bot)}
+.ticket .stub::before{top:-10px}.ticket .stub::after{bottom:-10px}
+.ticket .stub .elev{font-family:var(--display);font-weight:900;font-size:30px;line-height:1}
+.ticket .stub .elev small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;color:var(--ink-dim)}
+.ticket .stub a{font-size:13px;font-weight:600;text-decoration:none;color:#1a0d03;background:var(--ember);padding:7px 12px;border-radius:999px;margin-top:12px}
+.mini-profile{height:34px;width:100%;margin-top:12px}
+.note{font-family:var(--mono);font-size:12px;color:var(--ink-dim);margin-top:18px;letter-spacing:.5px}
+
+/* checklist */
+.pack{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px}
+.pack label{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .2s;user-select:none}
+.pack label:hover{background:rgba(255,255,255,.05)}
+.pack input{appearance:none;width:22px;height:22px;border:2px solid rgba(255,255,255,.4);border-radius:6px;flex:none;display:grid;place-items:center;transition:.2s}
+.pack input:checked{background:var(--ember);border-color:var(--ember)}
+.pack input:checked::after{content:"";width:6px;height:11px;border:solid #1a0d03;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pack input:checked + span{color:var(--ink-dim);text-decoration:line-through}
+.carrier{display:flex;align-items:center;gap:16px;margin-top:18px}
+.carrier .bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.carrier .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),#ffd27a);transition:width .4s}
+.carrier span{font-family:var(--mono);font-size:13px;min-width:120px;text-align:right}
+.steps{counter-reset:s;display:grid;gap:14px}
+.steps li{list-style:none;display:flex;gap:16px;align-items:flex-start}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--display);font-weight:900;font-size:30px;color:var(--ember);line-height:1;min-width:40px}
+.steps b{display:block}
+.steps p{color:var(--ink-dim);font-size:15px}
+
+/* testimonials */
+.testi p{font-size:17px}
+.testi .who{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:14px;color:var(--ink-dim)}
+.testi .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--ember),#7a4bd0);display:grid;place-items:center;font-weight:700;color:#fff}
+.stars-row{color:#ffc24a;letter-spacing:2px;font-size:14px;margin-bottom:8px}
+
+/* summit */
+#puncak{min-height:100vh;justify-content:flex-start;padding-top:9vh;padding-bottom:34vh;text-align:center;align-items:center;text-shadow:0 2px 16px rgba(40,20,40,.55)}
+#puncak .wrap{display:flex;flex-direction:column;align-items:center}
+#puncak h2{font-size:clamp(52px,8vw,124px);color:#fff}
+#puncak .lead{margin:0 auto}
+#puncak .hero-cta{justify-content:center}
+.summit-card{margin-top:28px;display:inline-flex;gap:28px;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--ink)}
+.summit-card div b{display:block;font-family:var(--display);font-size:34px;font-weight:900}
+footer{position:relative;z-index:2;padding:28px 6vw 28px calc(var(--rail-w) + 4vw);font-family:var(--mono);font-size:12px;color:rgba(20,15,30,.75);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}.rv.d4{transition-delay:.4s}.rv.d5{transition-delay:.5s}
+
+/* toast on reaching pos */
+#toast{position:fixed;z-index:7;left:50%;bottom:22px;transform:translate(-50%,160%);transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  background:rgba(10,10,20,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,138,61,.5);padding:10px 18px;border-radius:999px;font-family:var(--mono);font-size:13px;white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:900px){
+  .about,.g2{grid-template-columns:1fr}
+  .g3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:700px){
+  :root{--rail-w:0px}
+  body{font-size:16px}
+  #hud{width:auto;right:auto;bottom:auto;padding:14px 16px;flex-direction:row;align-items:flex-end;gap:12px;
+    background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0));right:0}
+  #rail{display:none}
+  .alt{font-size:30px}
+  .mini{margin-top:0;flex-direction:column;gap:0;font-size:10px}
+  #nav{top:14px;right:16px}
+  #nav .brand{display:none}
+  #nav .btn{padding:9px 14px;font-size:14px}
+  section{padding:16vh 16px 12vh}
+  .g3,.pack{grid-template-columns:1fr}
+  .ticket{grid-template-columns:1fr}
+  .ticket .stub{width:auto;border-left:0;border-top:2px dashed rgba(255,255,255,.2);flex-direction:row}
+  .ticket .stub::before,.ticket .stub::after{display:none}
+  .ticket .stub a{margin-top:0}
+  footer{padding:24px 16px}
+  #lamp{display:none}
+  #toast{white-space:normal;width:max-content;max-width:calc(100vw - 32px);text-align:center;border-radius:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .flag,.scrollcue .boot::after{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- =================== SCENE =================== -->
+<div id="scene" aria-hidden="true">
+  <canvas id="stars"></canvas>
+  <div id="sun"></div>
+
+  <div class="ridge" id="r1"><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path id="p1" d="M0 400 L0 250 L120 210 L240 240 L380 170 L520 220 L640 150 L760 200 L900 120 L1020 190 L1160 140 L1300 200 L1440 160 L1440 400Z"/></svg></div>
+  <div class="ridge" id="r2"><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path id="p2" d="M0 400 L0 260 L160 230 L300 270 L450 200 L560 240 L700 190 L860 250 L1000 210 L1180 260 L1320 220 L1440 250 L1440 400Z"/></svg></div>
+  <!-- main peak -->
+  <div class="ridge" id="r3"><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path id="p3" d="M0 400 L0 330 L220 300 L420 260 L600 190 L760 110 L860 40 L900 22 L930 34 L980 70 L1080 130 L1220 210 L1340 260 L1440 280 L1440 400Z"/><path id="snow" d="M860 40 L900 22 L930 34 L955 52 L930 48 L905 60 L880 50Z" fill="rgba(255,255,255,.0)"/></svg></div>
+  <div id="clouds">
+    <i style="left:0%;top:30%;width:40%;height:46%"></i><i style="left:22%;top:42%;width:38%;height:40%"></i>
+    <i style="left:45%;top:28%;width:42%;height:50%"></i><i style="left:70%;top:40%;width:36%;height:42%"></i>
+    <i style="left:85%;top:26%;width:30%;height:44%"></i><i style="left:10%;top:55%;width:50%;height:40%"></i>
+    <i style="left:55%;top:58%;width:52%;height:40%"></i><i style="left:-5%;top:70%;width:60%;height:40%"></i><i style="left:50%;top:72%;width:60%;height:40%"></i>
+  </div>
+  <div class="ridge" id="r4"><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path id="p4" d="M0 400 L0 200 L90 170 L200 220 L330 150 L470 230 L600 190 L720 260 L880 200 L1020 250 L1150 180 L1290 230 L1440 190 L1440 400Z"/></svg></div>
+  <div class="ridge" id="r5"><svg viewBox="0 0 1440 400" preserveAspectRatio="none"><path id="p5" d="M0 400 L0 140 L60 120 L110 170 L180 90 L260 160 L340 130 L420 200 L560 160 L700 230 L840 170 L980 220 L1080 120 L1180 170 L1270 100 L1360 160 L1440 130 L1440 400Z"/>
+    <!-- pine trees -->
+    <g id="pines" fill="currentColor"></g></svg></div>
+  <div id="fog"></div>
+
+  <!-- summit rock + plang -->
+  <div id="summitRock"><svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 460 L0 330 L180 300 L360 250 L520 210 L640 150 L720 128 L800 150 L960 220 L1120 270 L1300 310 L1440 320 L1440 460Z" fill="#1e1626"/>
+    <path d="M640 150 L720 128 L800 150 L760 160 L700 158Z" fill="#3a2c3e"/>
+    <!-- flagpole -->
+    <rect x="734" y="20" width="4" height="114" fill="#d8d0c8"/>
+    <g class="flag"><rect x="738" y="22" width="70" height="22" fill="#e4262b"/><rect x="738" y="44" width="70" height="22" fill="#f8f6f2"/></g>
+    <!-- summit sign -->
+    <rect x="644" y="96" width="5" height="44" fill="#4a2e18"/><rect x="698" y="96" width="5" height="44" fill="#4a2e18"/>
+    <rect x="626" y="66" width="96" height="40" rx="3" fill="#7a4d2a" stroke="#3f2614" stroke-width="2"/>
+    <text x="674" y="84" text-anchor="middle" font-family="Big Shoulders Display, Impact" font-weight="900" font-size="15" fill="#fbe8cf" letter-spacing="1">PUNCAK</text>
+    <text x="674" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10" fill="#ffd7a3">3.726 MDPL</text>
+  </svg></div>
+</div>
+<div id="lamp" aria-hidden="true"></div>
+
+<!-- =================== HUD =================== -->
+<aside id="hud" aria-label="Altimeter pendakian">
+  <div class="hud-read">
+    <div class="alt"><span id="altNum">1.150</span><small>MDPL</small></div>
+    <div class="mini"><span>🕑 <b id="clock">01:30</b></span><span>🌡 <b id="temp">20°</b></span></div>
+  </div>
+  <div id="rail">
+    <div id="railFill"></div>
+    <svg id="hiker" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ff8a3d"/><path d="M14 7.5a2 2 0 1 1 4 0 2 2 0 0 1-4 0Zm-1.6 4.4 3.2-1.2c.7-.3 1.5.1 1.8.8l1.3 3.2 2.3.9-.6 1.5-2.9-1.1-.6-1.4-1 3 2.4 2.5V25h-1.7v-4.4l-2.4-2.3-1 3.8L11 25.7l-1.6-.6 2-4.1 1.4-5.5-1 .4-.8 2.4-1.6-.5 1-3.3Z" fill="#1a0d03"/><path d="M21.5 13v12.5" stroke="#1a0d03" stroke-width="1.2"/></svg>
+  </div>
+</aside>
+
+<nav id="nav">
+  <a class="brand" href="#basecamp">Porter Kurus</a>
+  <a class="btn btn-ember" data-wa href="#">Booking Trip</a>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- =================== CONTENT =================== -->
+<main>
+
+  <!-- BASECAMP -->
+  <section id="basecamp" data-alt="1150" data-name="Basecamp" data-msg="🏕 Basecamp · cek logistik, berdoa, mulai jalan">
+    <div class="wrap hero-grid">
+     <div>
+      <p class="kicker rv">Porter · Mountain Guide · Open Trip</p>
+      <h1 class="rv d1">Porter<br><em>Kurus</em></h1>
+      <p class="lead rv d2" style="margin-top:22px">Naik pelan-pelan, pulang bawa cerita. Kami yang bawa beban, kamu yang nikmati jalurnya — dari basecamp sampai sunrise di puncak.</p>
+      <div class="hero-cta rv d3">
+        <a class="btn btn-ember" data-wa href="#">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.2c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.2-.7a11 11 0 0 1-4.2-3.7c-.3-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c0 .2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3.1.2.1.8-.1 1.4Z"/></svg>
+          Tanya Jadwal Trip</a>
+        <a class="btn btn-ghost" href="#pos2">Lihat Layanan</a>
+      </div>
+      <div class="scrollcue rv d4"><span class="boot"></span>Gulir untuk mulai mendaki</div>
+     </div>
+      <aside class="card profile-card rv d3" aria-label="Profil jalur pendakian">
+        <p class="kicker" style="margin-bottom:8px">Rute hari ini</p>
+        <h4>Rinjani via Sembalun</h4>
+        <svg viewBox="0 0 400 190" aria-hidden="true">
+          <defs><linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a3d" stop-opacity=".45"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></linearGradient></defs>
+          <g stroke="rgba(255,255,255,.08)"><line x1="0" y1="40" x2="400" y2="40"/><line x1="0" y1="90" x2="400" y2="90"/><line x1="0" y1="140" x2="400" y2="140"/></g>
+          <path d="M10 170 L70 160 L130 140 L190 115 L260 85 L300 70 L340 40 L385 14 L385 182 L10 182Z" fill="url(#pf)"/>
+          <path d="M10 170 L70 160 L130 140 L190 115 L260 85 L300 70 L340 40 L385 14" fill="none" stroke="#ff8a3d" stroke-width="2.5" stroke-linejoin="round"/>
+          <g fill="#0b0f22" stroke="#ff8a3d" stroke-width="2"><circle cx="10" cy="170" r="5"/><circle cx="70" cy="160" r="5"/><circle cx="130" cy="140" r="5"/><circle cx="190" cy="115" r="5"/><circle cx="300" cy="70" r="5"/></g>
+          <circle cx="385" cy="14" r="7" fill="#ff8a3d"/>
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="rgba(244,239,230,.7)">
+            <text x="10" y="158">BC</text><text x="62" y="148">P1</text><text x="122" y="128">P2</text><text x="182" y="103">P3</text><text x="262" y="62">PLW</text><text x="318" y="12">PUNCAK</text></g>
+        </svg>
+        <div class="row"><span>Start <b>1.150</b></span><span>Puncak <b>3.726 mdpl</b></span><span>Naik <b>+2.576 m</b></span></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- POS 1 : TENTANG -->
+  <section id="pos1" data-alt="1300" data-name="Pos 1" data-msg="🚩 Pos 1 · 1.300 mdpl · minum dulu, atur napas">
+    <div class="wrap">
+      <div class="sign rv"><div class="board"><small>Pos 1 · 1.300 mdpl</small>Kenalan Dulu</div><div class="arrow"></div></div>
+      <div class="about">
+        <div>
+          <h2 class="rv d1">Porter lokal,<br><em>guide berlisensi</em></h2>
+          <p class="lead rv d2">Porter Kurus lahir dari jalur pendakian itu sendiri. Kami porter dan mountain guide berlisensi APGI yang hafal tiap tanjakan, tiap sumber air, dan tiap spot sunrise — supaya pendakianmu aman, nyaman, dan nggak sekadar sampai puncak.</p>
+        </div>
+        <div class="card rv d3">
+          <p class="quote">Aku ingin jadi biasa saja, menua dengan hal-hal kecil yang aku sukai.<cite>— @porterkurus</cite></p>
+        </div>
+      </div>
+      <div class="grid g3" style="margin-top:34px">
+        <div class="card stat rv d2"><b>11K+</b><span>pendaki mengikuti cerita kami di Instagram</span></div>
+        <div class="card stat rv d3"><b>APGI</b><span>mountain guide berlisensi resmi Indonesia</span></div>
+        <div class="card stat rv d4"><b>NTB → Malut</b><span>dari Rinjani sampai gunung-gunung Maluku Utara</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POS 2 : LAYANAN -->
+  <section id="pos2" data-alt="1800" data-name="Pos 2" data-msg="🚩 Pos 2 · 1.800 mdpl · udara mulai dingin">
+    <div class="wrap">
+      <div class="sign rv"><div class="board"><small>Pos 2 · 1.800 mdpl</small>Layanan Kami</div><div class="arrow"></div></div>
+      <h2 class="rv d1">Pilih cara<br><em>kamu mendaki</em></h2>
+      <div class="grid g3" style="margin-top:26px">
+        <div class="card svc rv d1"><span class="num">01</span><div class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c.3-2.6 1.6-4.5 3-4.5 2 0 4 2 4 4.5"/></svg></div><h3>Open Trip</h3><p>Gabung bareng pendaki lain, biaya patungan, teman baru. Cocok buat yang berangkat sendiri.</p></div>
+        <div class="card svc rv d2"><span class="num">02</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 3 20h18L12 3Z"/><path d="m8.5 11 3.5 3 3.5-3"/></svg></div><h3>Private Trip</h3><p>Jadwal & itinerary sesuai maumu — buat keluarga, kantor, komunitas, atau pasangan.</p></div>
+        <div class="card svc rv d3"><span class="num">03</span><div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="15" rx="3"/><path d="M9 6V4h6v2M6 12h12M10 16h4"/></svg></div><h3>Porter</h3><p>Carrier, tenda, logistik — kami yang angkat. Kamu fokus jalan dan menikmati pemandangan.</p></div>
+        <div class="card svc rv d1"><span class="num">04</span><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>Mountain Guide</h3><p>Guide berlisensi APGI: paham navigasi, manajemen risiko, dan pertolongan pertama.</p></div>
+        <div class="card svc rv d2"><span class="num">05</span><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg></div><h3>One Day Trip</h3><p>Pendakian tektok berangkat pagi, pulang sore. Pas buat pemula atau waktu yang mepet.</p></div>
+        <div class="card svc rv d3"><span class="num">06</span><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 18c4 0 4-6 9-6s5 6 9 6"/><path d="M3 6h4M17 6h4M12 3v4"/></svg></div><h3>Lintas & Foreign Trip</h3><p>Naik satu jalur, turun di jalur lain. Plus layanan berbahasa Inggris untuk tamu mancanegara.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POS 3 : TRIP -->
+  <section id="pos3" data-alt="2300" data-name="Pos 3" data-msg="🚩 Pos 3 · 2.300 mdpl · bintang mulai kelihatan">
+    <div class="wrap">
+      <div class="sign rv"><div class="board"><small>Pos 3 · 2.300 mdpl</small>Destinasi Trip</div><div class="arrow"></div></div>
+      <h2 class="rv d1">Jalur yang<br><em>kami kenal</em></h2>
+      <div class="grid g2" style="margin-top:26px">
+        <article class="ticket rv d1"><div class="main"><div class="tag">NTB · Open / Private</div><h3>Rinjani via Sembalun</h3>
+          <div class="meta"><span>Durasi <b>3H2M</b></span><span>Level <b>Menengah–Berat</b></span></div>
+          <svg class="mini-profile" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 32 L60 28 L110 24 L160 18 L210 12 L250 4 L270 2 L300 30" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg></div>
+          <div class="stub"><div class="elev">3.726<small>MDPL</small></div><a data-wa data-trip="Rinjani via Sembalun" href="#">Tanya</a></div></article>
+        <article class="ticket rv d2"><div class="main"><div class="tag">NTB · Lintas jalur</div><h3>Rinjani Lintas Sembalun–Senaru</h3>
+          <div class="meta"><span>Durasi <b>4H3M</b></span><span>Level <b>Berat</b></span></div>
+          <svg class="mini-profile" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 32 L50 26 L100 18 L130 4 L150 14 L190 22 L230 18 L300 32" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg></div>
+          <div class="stub"><div class="elev">3.726<small>MDPL</small></div><a data-wa data-trip="Rinjani Lintas Sembalun–Senaru" href="#">Tanya</a></div></article>
+        <article class="ticket rv d3"><div class="main"><div class="tag">NTB · One Day Trip</div><h3>Bukit Pergasingan</h3>
+          <div class="meta"><span>Durasi <b>Tektok</b></span><span>Level <b>Pemula</b></span></div>
+          <svg class="mini-profile" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 32 L120 20 L180 8 L220 10 L300 32" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg></div>
+          <div class="stub"><div class="elev">1.700<small>MDPL</small></div><a data-wa data-trip="Bukit Pergasingan" href="#">Tanya</a></div></article>
+        <article class="ticket rv d4"><div class="main"><div class="tag">Maluku Utara · Private</div><h3>Ekspedisi Maluku Utara</h3>
+          <div class="meta"><span>Durasi <b>Custom</b></span><span>Level <b>Menengah</b></span></div>
+          <svg class="mini-profile" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0 32 L80 26 L150 10 L190 6 L240 18 L300 32" fill="none" stroke="#ff8a3d" stroke-width="2"/></svg></div>
+          <div class="stub"><div class="elev">Custom<small>ITINERARY</small></div><a data-wa data-trip="Ekspedisi Maluku Utara" href="#">Tanya</a></div></article>
+      </div>
+      <p class="note rv">* Jadwal & harga terbaru via DM/WhatsApp — kuota open trip terbatas.</p>
+    </div>
+  </section>
+
+  <!-- PLAWANGAN : PERSIAPAN -->
+  <section id="plawangan" data-alt="2639" data-name="Plawangan" data-msg="⛺ Plawangan · 2.639 mdpl · istirahat, summit attack jam 2">
+    <div class="wrap">
+      <div class="sign rv"><div class="board"><small>Plawangan · 2.639 mdpl</small>Camp Terakhir</div><div class="arrow"></div></div>
+      <h2 class="rv d1">Sebelum<br><em>summit attack</em></h2>
+      <div class="grid g2" style="margin-top:26px;align-items:start">
+        <div class="card rv d1">
+          <p class="kicker" style="margin-bottom:12px">Cek isi carrier-mu</p>
+          <div class="pack" id="pack">
+            <label><input type="checkbox"><span>Headlamp + baterai cadangan</span></label>
+            <label><input type="checkbox"><span>Jaket gunung & layering</span></label>
+            <label><input type="checkbox"><span>Sarung tangan & kupluk</span></label>
+            <label><input type="checkbox"><span>Sepatu trekking</span></label>
+            <label><input type="checkbox"><span>Air minum 2 liter</span></label>
+            <label><input type="checkbox"><span>Obat pribadi</span></label>
+            <label><input type="checkbox"><span>Trekking pole</span></label>
+            <label><input type="checkbox"><span>Mental & niat baik</span></label>
+          </div>
+          <div class="carrier"><div class="bar"><i id="packBar"></i></div><span id="packTxt">0/8 siap</span></div>
+        </div>
+        <div class="card rv d2">
+          <p class="kicker" style="margin-bottom:16px">Cara ikut trip</p>
+          <ol class="steps">
+            <li><div><b>Pilih trip & tanggal</b><p>Chat kami lewat WhatsApp atau DM Instagram.</p></div></li>
+            <li><div><b>Konsultasi & cek kesiapan</b><p>Kami bantu sesuaikan jalur dengan pengalaman & fisikmu.</p></div></li>
+            <li><div><b>DP & konfirmasi</b><p>Slot terkunci, itinerary & daftar perlengkapan dikirim.</p></div></li>
+            <li><div><b>Ketemu di basecamp</b><p>Sisanya biar kami yang urus. Kamu tinggal jalan.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KABUT : TESTIMONI -->
+  <section id="kabut" data-alt="3200" data-name="Tanjakan Akhir" data-msg="🌫 3.200 mdpl · tembus kabut, sedikit lagi!">
+    <div class="wrap">
+      <div class="sign rv"><div class="board"><small>3.200 mdpl · tanjakan akhir</small>Kata Mereka</div><div class="arrow"></div></div>
+      <h2 class="rv d1">Cerita dari<br><em>yang sudah sampai</em></h2>
+      <div class="grid g3" style="margin-top:26px">
+        <div class="card testi rv d1"><div class="stars-row">★★★★★</div><p>“Ganti dengan testimoni asli dari highlight IG — misalnya soal porter yang sigap dan masakan di camp.”</p><div class="who"><span class="av">A</span>Nama Pendaki · Rinjani</div></div>
+        <div class="card testi rv d2"><div class="stars-row">★★★★★</div><p>“Contoh: pertama kali naik gunung, guide-nya sabar banget nemenin sampai puncak.”</p><div class="who"><span class="av">B</span>Nama Pendaki · Open Trip</div></div>
+        <div class="card testi rv d3"><div class="stars-row">★★★★★</div><p>“Example: great English-speaking guide, safe and fun. Would climb again!”</p><div class="who"><span class="av">C</span>Guest · Foreign Trip</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUNCAK -->
+  <section id="puncak" data-alt="3726" data-name="Puncak" data-msg="🇮🇩 PUNCAK 3.726 mdpl · selamat, kamu sampai!">
+    <div class="wrap">
+      <p class="kicker rv" style="color:#fff">05:45 · Sunrise · 3.726 mdpl</p>
+      <h2 class="rv d1">Sampai<br>Puncak.</h2>
+      <p class="lead rv d2">Pemandangan ini nunggu kamu. Tinggal satu langkah lagi: chat kami, dan biar Porter Kurus yang antar kamu ke sini.</p>
+      <div class="hero-cta rv d3">
+        <a class="btn btn-ember" data-wa href="#">Booking via WhatsApp</a>
+        <a class="btn btn-ghost" href="https://www.instagram.com/porterkurus/" target="_blank" rel="noopener">@porterkurus</a>
+      </div>
+      <div class="summit-card rv d4">
+        <div><b id="sumAlt">3.726</b>mdpl ditempuh</div>
+        <div><b>4j 15m</b>summit attack</div>
+        <div><b>1</b>sunrise terbaik</div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span>© 2026 Porter Kurus · Open Trip & Mountain Guide</span><span>Leave no trace — bawa turun sampahmu.</span></footer>
+
+<script>
+/* ====== GANTI NOMOR WA DI SINI (format 62xxxx) ====== */
+const WA_NUMBER = "6281234567890";
+
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+
+  /* WhatsApp links */
+  document.querySelectorAll('[data-wa]').forEach(a => {
+    const trip = a.dataset.trip;
+    const msg = trip ? `Halo Porter Kurus, saya mau tanya jadwal & harga trip ${trip}.` : 'Halo Porter Kurus, saya mau tanya jadwal open trip.';
+    a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+    a.target = '_blank'; a.rel = 'noopener';
+  });
+
+  /* helpers */
+  const clamp = (v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const lerp = (a,b,t)=>a+(b-a)*t;
+  const smooth = (e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0));return t*t*(3-2*t)};
+  const hex = h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const mix = (a,b,t)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`};
+  const ramp = (stops,p)=>{ // stops: [[p, colorTop, colorBot],...]
+    for(let i=0;i<stops.length-1;i++){const [p0,...c0]=stops[i],[p1,...c1]=stops[i+1];
+      if(p<=p1){const t=clamp((p-p0)/(p1-p0));return c0.map((c,j)=>mix(c,c1[j],t))}}
+    return stops[stops.length-1].slice(1);
+  };
+  const fmt = n => Math.round(n).toLocaleString('id-ID');
+
+  /* sky keyframes: malam → kabut → fajar → sunrise */
+  const SKY = [
+    [0,   '#04060f','#141b3a'],
+    [.45, '#070b24','#232656'],
+    [.68, '#141a45','#6b3f78'],
+    [.84, '#33427f','#f39a6b'],
+    [1,   '#6aa3d8','#ffd8a0'],
+  ];
+  const RIDGES = [ // id, night, dawn, speed (vh per progress), opacity
+    ['p1','#1a2245','#9a8cc0', .10],
+    ['p2','#131a38','#77679e', .22],
+    ['p3','#0d1228','#4a3d6c', .30],
+    ['p4','#090d1e','#33284d', .85],
+    ['p5','#04060d','#211932', 1.5],
+  ];
+  const ridgeEls = RIDGES.map(r=>[document.getElementById(r[0]), document.getElementById(r[0]).closest('.ridge')]);
+  const pines = $('#pines');
+  // sprinkle pine trees on nearest ridge
+  (()=>{let s='';for(let x=10;x<1440;x+=22+Math.random()*30){const h=26+Math.random()*34,y=150+Math.sin(x/90)*30+Math.random()*30;
+    s+=`<path d="M${x} ${y-h} L${x-9} ${y} L${x+9} ${y}Z"/>`}pines.innerHTML=s})();
+  $('#r5').style.color='inherit';
+
+  /* stars */
+  const cv = $('#stars'), cx = cv.getContext('2d');
+  let stars=[];
+  const sizeStars=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);
+    stars=Array.from({length:Math.round(innerWidth*innerHeight/3200)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight*.8,r:Math.random()*1.3+.2,t:Math.random()*6.28}))};
+  sizeStars();
+  let starAlpha=1, shoot=null;
+  const drawStars=(time)=>{
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    if(starAlpha>0.01){
+      for(const s of stars){const tw=reduce?1:.6+.4*Math.sin(time/700+s.t);cx.globalAlpha=starAlpha*tw;cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x,s.y+parallaxStar,s.r,0,6.28);cx.fill()}
+      // shooting star
+      if(!reduce){ if(!shoot && Math.random()<.004) shoot={x:Math.random()*innerWidth*.7+innerWidth*.2,y:Math.random()*innerHeight*.3,l:0};
+        if(shoot){shoot.l+=14;const g=cx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.l,shoot.y+shoot.l*.45);
+          g.addColorStop(0,`rgba(255,255,255,${starAlpha})`);g.addColorStop(1,'rgba(255,255,255,0)');cx.globalAlpha=1;cx.strokeStyle=g;cx.lineWidth=1.4;
+          cx.beginPath();cx.moveTo(shoot.x+shoot.l*.2,shoot.y-shoot.l*.09);cx.lineTo(shoot.x-shoot.l*.6,shoot.y+shoot.l*.27);cx.stroke();shoot.x+=6;if(shoot.l>200)shoot=null}}
+    }
+    cx.globalAlpha=1;
+  };
+  let parallaxStar=0;
+
+  /* altitude anchors from sections */
+  const secs=[...document.querySelectorAll('main section')];
+  const rail=$('#rail'), railFill=$('#railFill'), hiker=$('#hiker');
+  const ALT_MIN=+secs[0].dataset.alt, ALT_MAX=+secs[secs.length-1].dataset.alt;
+  // build rail marks
+  const marks=secs.map(s=>{const m=document.createElement('button');m.className='mark';m.type='button';
+    m.setAttribute('aria-label',`Ke ${s.dataset.name}`);m.innerHTML=`<span>${s.dataset.name}</span>`;
+    m.style.bottom=((s.dataset.alt-ALT_MIN)/(ALT_MAX-ALT_MIN)*100)+'%';
+    m.onclick=()=>s.scrollIntoView({behavior:reduce?'auto':'smooth'});rail.appendChild(m);return m});
+  let anchors=[];
+  const measure=()=>{const max=document.documentElement.scrollHeight-innerHeight;
+    anchors=secs.map((s,i)=>[i===0?0:(i===secs.length-1?max:clamp(s.offsetTop-innerHeight*.35,0,max)), +s.dataset.alt]);};
+  const altAt=y=>{for(let i=0;i<anchors.length-1;i++){const[a0,v0]=anchors[i],[a1,v1]=anchors[i+1];if(y<=a1)return lerp(v0,v1,clamp((y-a0)/((a1-a0)||1)))}return ALT_MAX};
+
+  /* toast */
+  const toast=$('#toast');let lastIdx=-1,toastT;
+  const showToast=msg=>{toast.textContent=msg;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2600)};
+
+  /* headlamp */
+  const lamp=$('#lamp');let night=1;
+  addEventListener('pointermove',e=>{lamp.style.transform=`translate(${e.clientX-260}px,${e.clientY-260}px)`;lamp.style.opacity=night*.95},{passive:true});
+
+  /* main render */
+  const sun=$('#sun'), clouds=$('#clouds'), fog=$('#fog'), rock=$('#summitRock'), snow=$('#snow');
+  const altNum=$('#altNum'), clock=$('#clock'), temp=$('#temp'), sumAlt=$('#sumAlt');
+  let ticking=false;
+  const render=()=>{
+    ticking=false;
+    const y=scrollY, max=document.documentElement.scrollHeight-innerHeight, p=clamp(y/max);
+    const vh=innerHeight/100;
+    // sky
+    const [top,bot]=ramp(SKY,p);root.style.setProperty('--sky-top',top);root.style.setProperty('--sky-bot',bot);
+    const dawn=smooth(.6,.95,p); night=1-smooth(.55,.85,p);
+    starAlpha=1-smooth(.62,.86,p); parallaxStar=p*40;
+    lamp.style.opacity=night*.95;
+    // ridges sink as you climb
+    RIDGES.forEach((r,i)=>{const[path,el]=ridgeEls[i];path.setAttribute('fill',mix(r[1],r[2],dawn));
+      el.style.transform=`translateY(${p*r[3]*100*vh*.55}px)`});
+    pines.setAttribute('fill',mix('#020308','#170f22',dawn));
+    snow.setAttribute('fill',`rgba(255,240,230,${.15+dawn*.55})`);
+    // clouds: start above you, you pass through them, then they sit below as a sea
+    const c=smooth(.42,.9,p);
+    clouds.style.transform=`translateY(${lerp(-90,48,c)*vh}px)`;
+    clouds.style.opacity=.25+.75*smooth(.35,.6,p);
+    clouds.querySelectorAll('i').forEach((el,i)=>{el.style.background=`radial-gradient(closest-side,${mix('#5b5f8a','#fff3ea',dawn)},rgba(255,255,255,.0))`});
+    const fogA=Math.max(0,1-Math.abs(p-.7)/.09)*.38;
+    fog.style.background=`rgba(${dawn>.3?'235,225,235':'120,125,160'},${fogA})`;
+    fog.style.backdropFilter=fog.style.webkitBackdropFilter=`blur(${fogA*10}px)`;
+    // sun
+    const s=smooth(.74,1,p);sun.style.top=`${lerp(108,40,s)}%`;sun.style.opacity=s>0?1:0;
+    // summit rock
+    rock.style.transform=`translateY(${lerp(100,0,smooth(.9,1,p))}%)`;
+    // HUD
+    const alt=altAt(y);altNum.textContent=fmt(alt);
+    const frac=(alt-ALT_MIN)/(ALT_MAX-ALT_MIN);
+    railFill.style.height=(frac*100)+'%';hiker.style.bottom=(frac*100)+'%';
+    const mins=90+frac*255;clock.textContent=`${String(Math.floor(mins/60)).padStart(2,'0')}:${String(Math.floor(mins%60)).padStart(2,'0')}`;
+    temp.textContent=Math.round(lerp(20,4,frac))+'°';
+    let idx=0;secs.forEach((sec,i)=>{const passed=alt>=+sec.dataset.alt-1;marks[i].classList.toggle('passed',passed);if(passed)idx=i});
+    if(idx!==lastIdx){if(lastIdx!==-1)showToast(secs[idx].dataset.msg);lastIdx=idx}
+    // text colour on footer in daylight
+  };
+  const onScroll=()=>{if(!ticking){ticking=true;requestAnimationFrame(render)}};
+  addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',()=>{sizeStars();measure();render()});
+  const loop=t=>{drawStars(t);requestAnimationFrame(loop)};
+  measure();render();requestAnimationFrame(loop);
+  addEventListener('load',()=>{measure();render()});
+
+  /* reveal on scroll */
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+  /* packing checklist */
+  const boxes=[...document.querySelectorAll('#pack input')],bar=$('#packBar'),txt=$('#packTxt');
+  const upd=()=>{const n=boxes.filter(b=>b.checked).length;bar.style.width=(n/boxes.length*100)+'%';
+    txt.textContent=n===boxes.length?'Siap summit! 🔥':`${n}/${boxes.length} siap`};
+  boxes.forEach(b=>b.addEventListener('change',upd));
+})();
+</script>
+</body>
+</html>
