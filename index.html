@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Porter Kurus — Open Trip & Mountain Guide</title>
 <meta name="description" content="Porter Kurus — porter, mountain guide berlisensi, open trip & private trip pendakian. Naik pelan-pelan, pulang bawa cerita.">
+<script>document.documentElement.classList.add('booting');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -81,7 +82,9 @@ img,svg{display:block}
 .btn svg{width:18px;height:18px}
 
 /* ---------- CONTENT ---------- */
-main{position:relative;z-index:2;padding-left:var(--rail-w)}
+/* urutan dibalik: basecamp di paling bawah, puncak di paling atas — pendakian = scroll ke atas */
+main{position:relative;z-index:2;padding-left:var(--rail-w);display:flex;flex-direction:column-reverse}
+html.booting body{opacity:0}
 section{min-height:120vh;padding:18vh 5vw 14vh 4vw;display:flex;flex-direction:column;justify-content:center}
 .wrap{max-width:1360px;width:100%;margin:0 auto}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:5vw;align-items:center}
@@ -112,7 +115,10 @@ h1 em,h2 em{font-style:normal;color:var(--ember)}
 .scrollcue{margin-top:9vh;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim)}
 .scrollcue .boot{width:28px;height:44px;border:2px solid rgba(255,255,255,.5);border-radius:14px;position:relative}
 .scrollcue .boot::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;border-radius:2px;background:var(--ember);transform:translateX(-50%);animation:cue 1.8s infinite}
-@keyframes cue{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,16px)}}
+.scrollcue .boot::after{top:auto;bottom:8px}
+@keyframes cue{0%{opacity:0;transform:translate(-50%,0)}40%{opacity:1}100%{opacity:0;transform:translate(-50%,-16px)}}
+.scrollcue .up{font-size:18px;color:var(--ember);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 
 /* cards */
 .card{background:var(--card);border:1px solid var(--card-line);border-radius:18px;padding:24px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -183,10 +189,10 @@ h1 em,h2 em{font-style:normal;color:var(--ember)}
 #puncak .hero-cta{justify-content:center}
 .summit-card{margin-top:28px;display:inline-flex;gap:28px;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--ink)}
 .summit-card div b{display:block;font-family:var(--display);font-size:34px;font-weight:900}
-footer{position:relative;z-index:2;padding:28px 6vw 28px calc(var(--rail-w) + 4vw);font-family:var(--mono);font-size:12px;color:rgba(20,15,30,.75);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot{margin-top:40px;font-family:var(--mono);font-size:12px;color:rgba(255,255,255,.85);display:flex;justify-content:center;flex-wrap:wrap;gap:6px 24px}
 
 /* reveal */
-.rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv{opacity:0;transform:translateY(-40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}.rv.d4{transition-delay:.4s}.rv.d5{transition-delay:.5s}
 
@@ -301,7 +307,7 @@ footer{position:relative;z-index:2;padding:28px 6vw 28px calc(var(--rail-w) + 4v
           Tanya Jadwal Trip</a>
         <a class="btn btn-ghost" href="#pos2">Lihat Layanan</a>
       </div>
-      <div class="scrollcue rv d4"><span class="boot"></span>Gulir untuk mulai mendaki</div>
+      <div class="scrollcue rv d4"><span class="boot"></span><span class="up">↑</span>Gulir ke atas untuk mulai mendaki</div>
      </div>
       <aside class="card profile-card rv d3" aria-label="Profil jalur pendakian">
         <p class="kicker" style="margin-bottom:8px">Rute hari ini</p>
@@ -446,10 +452,10 @@ footer{position:relative;z-index:2;padding:28px 6vw 28px calc(var(--rail-w) + 4v
         <div><b>4j 15m</b>summit attack</div>
         <div><b>1</b>sunrise terbaik</div>
       </div>
+      <div class="foot"><span>© 2026 Porter Kurus · Open Trip & Mountain Guide</span><span>Leave no trace — bawa turun sampahmu.</span></div>
     </div>
   </section>
 </main>
-<footer><span>© 2026 Porter Kurus · Open Trip & Mountain Guide</span><span>Leave no trace — bawa turun sampahmu.</span></footer>
 
 <script>
 /* ====== GANTI NOMOR WA DI SINI (format 62xxxx) ====== */
@@ -534,8 +540,13 @@ const WA_NUMBER = "6281234567890";
     m.style.bottom=((s.dataset.alt-ALT_MIN)/(ALT_MAX-ALT_MIN)*100)+'%';
     m.onclick=()=>s.scrollIntoView({behavior:reduce?'auto':'smooth'});rail.appendChild(m);return m});
   let anchors=[];
-  const measure=()=>{const max=document.documentElement.scrollHeight-innerHeight;
-    anchors=secs.map((s,i)=>[i===0?0:(i===secs.length-1?max:clamp(s.offsetTop-innerHeight*.35,0,max)), +s.dataset.alt]);};
+  // jarak tempuh d = seberapa jauh sudah naik dari dasar halaman (0 = basecamp, max = puncak)
+  const maxScroll=()=>Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  // posisi awal: bagian atas basecamp (di HP basecamp lebih tinggi dari layar, jadi judulnya tetap terlihat)
+  const baseTop=()=>clamp(secs[0].offsetTop,0,maxScroll());
+  const measure=()=>{const max=maxScroll();
+    anchors=secs.map((s,i)=>[i===0?max-baseTop():(i===secs.length-1?max:max-clamp(s.offsetTop+s.offsetHeight/2-innerHeight/2,0,max)), +s.dataset.alt])
+      .sort((a,b)=>a[0]-b[0]);};
   const altAt=y=>{for(let i=0;i<anchors.length-1;i++){const[a0,v0]=anchors[i],[a1,v1]=anchors[i+1];if(y<=a1)return lerp(v0,v1,clamp((y-a0)/((a1-a0)||1)))}return ALT_MAX};
 
   /* toast */
@@ -552,7 +563,7 @@ const WA_NUMBER = "6281234567890";
   let ticking=false;
   const render=()=>{
     ticking=false;
-    const y=scrollY, max=document.documentElement.scrollHeight-innerHeight, p=clamp(y/max);
+    const max=maxScroll(), y=clamp(max-scrollY,0,max), p=y/max; // y = jarak naik
     const vh=innerHeight/100;
     // sky
     const [top,bot]=ramp(SKY,p);root.style.setProperty('--sky-top',top);root.style.setProperty('--sky-bot',bot);
@@ -590,8 +601,20 @@ const WA_NUMBER = "6281234567890";
   addEventListener('scroll',onScroll,{passive:true});
   addEventListener('resize',()=>{sizeStars();measure();render()});
   const loop=t=>{drawStars(t);requestAnimationFrame(loop)};
-  measure();render();requestAnimationFrame(loop);
-  addEventListener('load',()=>{measure();render()});
+  /* mulai dari basecamp = dasar halaman */
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  let userMoved=false;
+  ['wheel','touchstart','keydown','pointerdown'].forEach(ev=>addEventListener(ev,()=>{userMoved=true},{passive:true,once:true}));
+  const toBase=()=>{if(location.hash)return;window.scrollTo({top:baseTop(),behavior:'instant'})};
+  toBase();measure();render();root.classList.remove('booting');requestAnimationFrame(loop);
+  addEventListener('load',()=>{if(!userMoved)toBase();measure();render()});
+  if(document.fonts)document.fonts.ready.then(()=>{if(!userMoved)toBase();measure();render()});
+
+  /* kalau orang scroll ke bawah di basecamp, kasih tahu arahnya */
+  let hintT=0;
+  const hint=()=>{const now=Date.now();if(now-hintT<3000)return;hintT=now;showToast('⬆ Pendakian ke ATAS — gulir ke atas untuk naik')};
+  addEventListener('wheel',e=>{if(e.deltaY>0&&scrollY>=baseTop()-2)hint()},{passive:true});
+  addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)&&scrollY>=baseTop()-2)hint()});
 
   /* reveal on scroll */
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
